@@ -1,0 +1,12 @@
+menuconfig MODULES_CUSTOM_ESTIMATOR
+	bool "custom_estimator"
+	default n
+	---help---
+		Enable support for custom_estimator (parallel Mahony attitude and barometer vertical diagnostics)
+
+menuconfig USER_CUSTOM_ESTIMATOR
+	bool "custom_estimator running as userspace module"
+	default n
+	depends on BOARD_PROTECTED && MODULES_CUSTOM_ESTIMATOR
+	---help---
+		Put custom_estimator in userspace memory

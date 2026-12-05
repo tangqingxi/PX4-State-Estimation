@@ -1,0 +1,103 @@
+module_name: custom_estimator
+parameters:
+- group: Custom Estimator
+  definitions:
+    CUST_KP:
+      description:
+        short: Mahony proportional gain
+        long: Gravity correction gain. Set to 0 to compare pure gyro integration
+          against the corrected estimate.
+      type: float
+      default: 0.5
+      min: 0.0
+      max: 2.0
+      decimal: 2
+    CUST_TAU:
+      description:
+        short: Accelerometer low-pass time constant
+      type: float
+      default: 0.005305
+      min: 0.0001
+      max: 0.1
+      unit: s
+      decimal: 6
+    CUST_STATIC_T:
+      description:
+        short: Static initialization window
+        long: Continuous still period required before roll and pitch are initialized.
+      type: float
+      default: 0.5
+      min: 0.1
+      max: 5.0
+      unit: s
+      decimal: 2
+    CUST_ALPHA:
+      description:
+        short: Alpha-beta height correction gain
+        long: Height correction applied on each selected (~4 Hz) barometer
+          sample, h = h_pred + alpha * (HB - h_pred).
+      type: float
+      default: 0.20
+      min: 0.0
+      max: 1.0
+      decimal: 2
+    CUST_BETA:
+      description:
+        short: Alpha-beta vertical-speed correction gain
+        long: Vertical-speed correction applied on each selected (~4 Hz)
+          barometer sample, vz = vz_pred + beta * (HB - h_pred) / dt_baro.
+          Set to 0 for a bench mode where the barometer only corrects height
+          and vertical speed is advanced by the IMU alone.
+      type: float
+      default: 0.01
+      min: 0.0
+      max: 1.0
+      decimal: 3
+    CUST_AZ_KI:
+      description:
+        short: Online vertical acceleration bias gain
+        long: Slow integral gain for the residual vertical acceleration bias.
+          On each selected (~4 Hz) valid barometer fusion,
+          b_online <- clamp(b_online - CUST_AZ_KI * r * dt_baro, -0.02, +0.02),
+          where r = HB - h_pred and dt_baro is the selected-sample interval.
+          The prediction uses AZ_debias - b_online. Updates pause while the
+          estimate is not ready, while the barometer is stale, on the first
+          sample after a stale recovery, and when dt_baro is invalid or longer
+          than 0.75 s. A device/calibration change clears b_online. Set to 0
+          to disable the loop and clear any accumulated b_online.
+      type: float
+      default: 0.002
+      min: 0.0
+      max: 0.1
+      decimal: 4
+    CUST_HOUT_TAU:
+      description:
+        short: Output height smoothing time constant
+        long: First-order time constant applied to the published output height
+          h_out. Every valid IMU update adds the same predicted displacement as
+          the internal fused height h_fused, then applies
+          gain = 1 - exp(-dt_imu / CUST_HOUT_TAU) toward h_fused. Internal
+          fusion, vertical speed and the online acceleration bias are unchanged.
+          Set to 0 to publish h_fused directly and reproduce the unfiltered
+          curve.
+      type: float
+      default: 5.7
+      min: 0.0
+      max: 7.0
+      unit: s
+      decimal: 3
+    CUST_QGC_MODE:
+      description:
+        short: Live QGC plot mode
+        long: Selects which DEBUG_VECT stream is published. Mode 0 publishes
+          CE_ATT (roll, pitch, relative yaw). Mode 1 publishes CE_VERT (smoothed
+          output height h_out, vertical speed, barometer height). Down is
+          positive. h_fused and h_out are both logged in
+          custom_estimator_status.
+      type: int32
+      default: 0
+      min: 0
+      max: 1
+      values:
+        0: Attitude (CE_ATT)
+        1: Vertical (CE_VERT)

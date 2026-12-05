@@ -58,6 +58,9 @@ void LoggedTopics::add_default_topics()
 	add_topic("commander_state");
 	add_topic("config_overrides");
 	add_topic("cpuload");
+	// Register unconditionally so a module started after the logger still gets logged.
+	// Full rate keeps every post-barometer sample when diagnosing the sawtooth.
+	add_topic("custom_estimator_status", 0);
 	add_topic("distance_sensor_mode_change_request");
 	add_topic_multi("dronecan_node_status", 250);
 	add_optional_topic("external_ins_attitude");
@@ -131,7 +134,8 @@ void LoggedTopics::add_default_topics()
 	add_topic("trajectory_setpoint", 200);
 	add_topic("transponder_report");
 	add_topic("vehicle_acceleration", 50);
-	add_topic("vehicle_air_data", 200);
+	// Full rate: the custom estimator diagnostics must line up with every baro sample.
+	add_topic("vehicle_air_data", 0);
 	add_topic("vehicle_angular_velocity", 20);
 	add_topic("vehicle_attitude", 50);
 	add_topic("vehicle_attitude_setpoint", 50);
@@ -186,8 +190,12 @@ void LoggedTopics::add_default_topics()
 	add_optional_topic_multi("estimator_event_flags", 10);
 	add_optional_topic_multi("estimator_optical_flow_vel", 200);
 	add_optional_topic_multi("estimator_sensor_bias", 1000);
-	add_optional_topic_multi("estimator_status", 200);
-	add_optional_topic_multi("estimator_status_flags", 10);
+	// EKF2 baro fusion diagnostics: register unconditionally so a logger that
+	// starts before EKF2 still records the fusion state and the air-data sample
+	// timestamp EKF2 consumed.  20 Hz flags match the SENS_BARO_RATE=20 input.
+	add_topic_multi("estimator_status", 200, 2);
+	add_topic_multi("estimator_status_flags", 50, 2);
+	add_topic("ekf2_timestamps");
 	add_optional_topic_multi("yaw_estimator_status", 1000);
 
 	// log all raw sensors at minimal rate (at least 1 Hz)
